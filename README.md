@@ -1,6 +1,6 @@
 # Track&Learn
 
-Track&Learn is a personalized learning and progress tracking web app for students. You can add anything you want to learn—coding, languages, music, art, fitness, or hobbies—break it into your own topics, track what you finish each day, and get AI-powered suggestions for new learning areas.
+Track&Learn is a personalized learning and progress tracking web app for students. You can add anything you want to learn coding, languages, music, art, fitness, or hobbies break it into your own topics, track what you finish each day, and get AI-powered suggestions for new learning areas.
 
 ## Features
 
@@ -49,7 +49,6 @@ Track-Learn/
 ### Prerequisites
 
 - Python 3.12+
-- Node.js 18+ and npm
 - PostgreSQL 14+ (installed and running locally; create the database and database user configured in `backend/.env` before running migrations)
 
 ### Backend Setup
