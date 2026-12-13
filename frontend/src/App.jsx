@@ -67,9 +67,7 @@ function PublicOnlyLayout() {
 
   return (
     <div className="app-shell">
-      <main className="main-container">
-        <Outlet />
-      </main>
+      <Outlet />
     </div>
   );
 }

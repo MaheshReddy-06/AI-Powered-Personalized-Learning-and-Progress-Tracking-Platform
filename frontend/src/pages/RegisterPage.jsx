@@ -1,49 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
-
-const pageStyle = {
-  maxWidth: '520px',
-  margin: '2rem auto',
-};
-
-const fieldGroupStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.35rem',
-  marginBottom: '1rem',
-};
-
-const labelStyle = {
-  fontSize: '0.9rem',
-  fontWeight: 500,
-  color: 'var(--text-primary)',
-};
-
-const inputStyle = {
-  width: '100%',
-  padding: '0.65rem 0.85rem',
-  borderRadius: 'var(--radius-sm)',
-  border: '1px solid var(--border-subtle)',
-  backgroundColor: 'var(--bg-primary)',
-  color: 'var(--text-primary)',
-  fontSize: '0.95rem',
-};
-
-const fieldErrorStyle = {
-  color: '#FCA5A5',
-  fontSize: '0.82rem',
-};
-
-const errorBoxStyle = {
-  padding: '0.75rem 1rem',
-  borderRadius: 'var(--radius-sm)',
-  border: '1px solid rgba(239, 68, 68, 0.45)',
-  backgroundColor: 'rgba(239, 68, 68, 0.12)',
-  color: '#FCA5A5',
-  fontSize: '0.9rem',
-  marginBottom: '1rem',
-};
 
 function formatFieldError(value) {
   if (Array.isArray(value)) {
@@ -55,9 +13,68 @@ function formatFieldError(value) {
   return '';
 }
 
+function EyeIcon({ visible }) {
+  if (visible) {
+    return (
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
     username: '',
@@ -164,23 +181,21 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="card" style={pageStyle}>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.35rem' }}>
-        Create your Track<span style={{ color: 'var(--accent-primary)' }}>&amp;Learn</span> account
-      </h1>
-      <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-        Start organizing what you want to learn and track your daily progress.
+    <AuthLayout activeTab="register">
+      <h2 className="auth-form-title">Create Account</h2>
+      <p className="auth-form-subtitle">
+        Start organizing what you want to learn today
       </p>
 
       {generalError && (
-        <div role="alert" style={errorBoxStyle}>
+        <div role="alert" className="auth-error-banner">
           {generalError}
         </div>
       )}
 
       <form onSubmit={handleSubmit} noValidate>
-        <div style={fieldGroupStyle}>
-          <label htmlFor="register-username" style={labelStyle}>
+        <div className="auth-field-group">
+          <label htmlFor="register-username" className="auth-label">
             Username *
           </label>
           <input
@@ -196,21 +211,21 @@ export default function RegisterPage() {
             value={formData.username}
             onChange={handleChange}
             placeholder="Choose a username"
-            style={inputStyle}
+            className="auth-input"
           />
           {fieldErrors.username && (
             <span
               id="register-username-error"
               role="alert"
-              style={fieldErrorStyle}
+              className="auth-field-error"
             >
               {fieldErrors.username}
             </span>
           )}
         </div>
 
-        <div style={fieldGroupStyle}>
-          <label htmlFor="register-email" style={labelStyle}>
+        <div className="auth-field-group">
+          <label htmlFor="register-email" className="auth-label">
             Email *
           </label>
           <input
@@ -226,28 +241,22 @@ export default function RegisterPage() {
             value={formData.email}
             onChange={handleChange}
             placeholder="you@example.com"
-            style={inputStyle}
+            className="auth-input"
           />
           {fieldErrors.email && (
             <span
               id="register-email-error"
               role="alert"
-              style={fieldErrorStyle}
+              className="auth-field-error"
             >
               {fieldErrors.email}
             </span>
           )}
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '0.85rem',
-          }}
-        >
-          <div style={fieldGroupStyle}>
-            <label htmlFor="register-first-name" style={labelStyle}>
+        <div className="auth-name-grid">
+          <div className="auth-field-group">
+            <label htmlFor="register-first-name" className="auth-label">
               First Name *
             </label>
             <input
@@ -262,22 +271,22 @@ export default function RegisterPage() {
               }
               value={formData.first_name}
               onChange={handleChange}
-              placeholder="Enter your first name"
-              style={inputStyle}
+              placeholder="First name"
+              className="auth-input"
             />
             {fieldErrors.first_name && (
               <span
                 id="register-first-name-error"
                 role="alert"
-                style={fieldErrorStyle}
+                className="auth-field-error"
               >
                 {fieldErrors.first_name}
               </span>
             )}
           </div>
 
-          <div style={fieldGroupStyle}>
-            <label htmlFor="register-last-name" style={labelStyle}>
+          <div className="auth-field-group">
+            <label htmlFor="register-last-name" className="auth-label">
               Last Name *
             </label>
             <input
@@ -292,14 +301,14 @@ export default function RegisterPage() {
               }
               value={formData.last_name}
               onChange={handleChange}
-              placeholder="Enter your last name"
-              style={inputStyle}
+              placeholder="Last name"
+              className="auth-input"
             />
             {fieldErrors.last_name && (
               <span
                 id="register-last-name-error"
                 role="alert"
-                style={fieldErrorStyle}
+                className="auth-field-error"
               >
                 {fieldErrors.last_name}
               </span>
@@ -307,11 +316,11 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div style={fieldGroupStyle}>
-          <label htmlFor="register-password" style={labelStyle}>
+        <div className="auth-field-group">
+          <label htmlFor="register-password" className="auth-label">
             Password *
           </label>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div className="auth-input-wrap">
             <input
               id="register-password"
               name="password"
@@ -325,32 +334,31 @@ export default function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               placeholder="Create a strong password"
-              style={{ ...inputStyle, flex: 1 }}
+              className="auth-input has-right-toggle"
             />
             <button
               type="button"
-              className="btn btn-secondary"
+              className="auth-eye-btn"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              style={{ padding: '0.6rem 0.9rem', fontSize: '0.85rem' }}
             >
-              {showPassword ? 'Hide' : 'Show'}
+              <EyeIcon visible={showPassword} />
             </button>
           </div>
           {fieldErrors.password && (
             <span
               id="register-password-error"
               role="alert"
-              style={fieldErrorStyle}
+              className="auth-field-error"
             >
               {fieldErrors.password}
             </span>
           )}
         </div>
 
-        <div style={fieldGroupStyle}>
-          <label htmlFor="register-password-confirm" style={labelStyle}>
+        <div className="auth-field-group">
+          <label htmlFor="register-password-confirm" className="auth-label">
             Confirm Password *
           </label>
           <input
@@ -368,64 +376,46 @@ export default function RegisterPage() {
             value={formData.password_confirm}
             onChange={handleChange}
             placeholder="Re-enter your password"
-            style={inputStyle}
+            className="auth-input"
           />
           {fieldErrors.password_confirm && (
             <span
               id="register-password-confirm-error"
               role="alert"
-              style={fieldErrorStyle}
+              className="auth-field-error"
             >
               {fieldErrors.password_confirm}
             </span>
           )}
         </div>
 
-        <div
-          role="status"
-          aria-live="polite"
-          style={{
-            position: 'absolute',
-            width: '1px',
-            height: '1px',
-            padding: 0,
-            margin: '-1px',
-            overflow: 'hidden',
-            clip: 'rect(0, 0, 0, 0)',
-            whiteSpace: 'nowrap',
-            border: 0,
-          }}
-        >
+        <div role="status" aria-live="polite" className="auth-sr-only">
           {submitting ? 'Creating account...' : ''}
         </div>
 
         <button
           type="submit"
-          className="btn btn-primary"
+          className="btn btn-primary auth-submit-btn"
           disabled={submitting}
           aria-busy={submitting}
-          style={{ width: '100%', marginTop: '0.5rem' }}
         >
-          {submitting ? 'Creating account...' : 'Create Account'}
+          {submitting ? (
+            'Creating account...'
+          ) : (
+            <>
+              <span>Create Account</span>
+              <ArrowRightIcon />
+            </>
+          )}
         </button>
       </form>
 
-      <p
-        style={{
-          marginTop: '1.25rem',
-          textAlign: 'center',
-          fontSize: '0.9rem',
-          color: 'var(--text-muted)',
-        }}
-      >
+      <p className="auth-switch-text">
         Already have an account?{' '}
-        <Link
-          to="/login"
-          style={{ color: 'var(--accent-primary)', fontWeight: 600 }}
-        >
-          Sign in
+        <Link to="/login" state={location.state} className="auth-switch-link">
+          Login here
         </Link>
       </p>
-    </section>
+    </AuthLayout>
   );
 }
