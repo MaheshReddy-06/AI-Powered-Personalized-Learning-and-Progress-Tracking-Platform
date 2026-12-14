@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import TechIcon from '../components/TechIcon';
 import { apiRequest } from '../services/api';
 import './RecommendationsPage.css';
 
@@ -264,9 +265,16 @@ export default function RecommendationsPage() {
               <article key={rec.id} className="card recommendation-card">
                 <div className="recommendation-card-top">
                   <div className="recommendation-title-row">
-                    <h2 className="recommendation-title">
-                      {rec.recommended_title}
-                    </h2>
+                    <div className="recommendation-heading-group">
+                      <TechIcon
+                        title={rec.recommended_title}
+                        category={rec.category}
+                        size="md"
+                      />
+                      <h2 className="recommendation-title">
+                        {rec.recommended_title}
+                      </h2>
+                    </div>
                     <span className="badge">{categoryLabel}</span>
                   </div>
                   <p className="recommendation-explanation">

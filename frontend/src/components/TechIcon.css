@@ -1,0 +1,45 @@
+.tech-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background-color: rgba(245, 185, 66, 0.1);
+  border: 1px solid rgba(245, 185, 66, 0.24);
+  color: var(--accent-primary);
+}
+
+.tech-icon-box.is-brand {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tech-icon-sm {
+  width: 30px;
+  height: 30px;
+}
+
+.tech-icon-sm svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tech-icon-md {
+  width: 36px;
+  height: 36px;
+}
+
+.tech-icon-md svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tech-icon-lg {
+  width: 42px;
+  height: 42px;
+}
+
+.tech-icon-lg svg {
+  width: 24px;
+  height: 24px;
+}

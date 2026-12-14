@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import TechIcon from '../components/TechIcon';
 import { apiRequest } from '../services/api';
 import './LearningPage.css';
 
@@ -601,7 +602,14 @@ export default function LearningPage() {
               <article key={item.id} className="card learning-card">
                 <div className="learning-card-top">
                   <div className="learning-card-title-row">
-                    <h2 className="learning-card-title">{item.title}</h2>
+                    <div className="learning-card-heading-group">
+                      <TechIcon
+                        title={item.title}
+                        category={item.category}
+                        size="md"
+                      />
+                      <h2 className="learning-card-title">{item.title}</h2>
+                    </div>
                     <span className="badge">{categoryLabel}</span>
                   </div>
                   <p className="learning-card-description">

@@ -81,6 +81,14 @@
   gap: 0.75rem;
 }
 
+.recommendation-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
 .recommendation-title {
   font-size: 1.1rem;
   font-weight: 600;
