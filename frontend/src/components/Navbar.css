@@ -17,18 +17,9 @@
 }
 
 .navbar-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   flex-shrink: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.navbar-brand-accent {
-  color: var(--accent-primary);
 }
 
 .navbar-links {

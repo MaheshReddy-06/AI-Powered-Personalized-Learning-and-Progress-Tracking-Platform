@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import BrandLogo from './BrandLogo';
 import './Navbar.css';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard' },
   { to: '/learning', label: 'My Learning' },
-  { to: '/calendar', label: 'Calendar' },
   { to: '/recommendations', label: 'Recommendations' },
   { to: '/profile', label: 'Profile' },
 ];
@@ -41,8 +41,7 @@ export default function Navbar() {
           className="navbar-brand"
           aria-label="Track&Learn home"
         >
-          <span>Track</span>
-          <span className="navbar-brand-accent">&amp;Learn</span>
+          <BrandLogo />
         </NavLink>
 
         <ul className="navbar-links">

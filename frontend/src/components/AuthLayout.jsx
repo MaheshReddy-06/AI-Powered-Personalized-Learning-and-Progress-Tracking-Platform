@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import BrandLogo from './BrandLogo';
 import './AuthLayout.css';
 
 const FEATURES = [
@@ -64,38 +65,6 @@ const FEATURES = [
     ),
   },
 ];
-
-function OpenBookLogo() {
-  return (
-    <svg
-      width="26"
-      height="26"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-      className="auth-brand-icon"
-    >
-      <path
-        d="M3.5 6.5C3.5 5.4 4.4 4.5 5.5 4.5H10.5C12.4 4.5 14 6.1 14 8V22.5C14 21.1 12.7 20 11 20H5.5C4.4 20 3.5 19.1 3.5 18V6.5Z"
-        fill="#242424"
-        stroke="#FAFAF9"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M24.5 6.5C24.5 5.4 23.6 4.5 22.5 4.5H17.5C15.6 4.5 14 6.1 14 8V22.5C14 21.1 15.3 20 17 20H22.5C23.6 20 24.5 19.1 24.5 18V6.5Z"
-        fill="#242424"
-        stroke="#FAFAF9"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-      <path d="M7 9.5H10.8" stroke="#F5B942" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M7 13.5H10.8" stroke="#A8A8A3" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M17.2 9.5H21" stroke="#F5B942" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M17.2 13.5H21" stroke="#A8A8A3" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function DecorativeBackgroundCurves() {
   return (
@@ -180,10 +149,7 @@ export default function AuthLayout({ activeTab, children }) {
             className="auth-brand"
             aria-label="Track&Learn home"
           >
-            <OpenBookLogo />
-            <span>
-              Track<span className="auth-brand-accent">&amp;Learn</span>
-            </span>
+            <BrandLogo />
           </Link>
 
           <nav className="auth-nav-links" aria-label="Landing navigation">

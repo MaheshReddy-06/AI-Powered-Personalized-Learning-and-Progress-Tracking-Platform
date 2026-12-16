@@ -8,7 +8,6 @@ import {
 } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import { useAuth } from './context/AuthContext';
-import CalendarPage from './pages/CalendarPage';
 import DashboardPage from './pages/DashboardPage';
 import LearningPage from './pages/LearningPage';
 import LoginPage from './pages/LoginPage';
@@ -84,7 +83,6 @@ export default function App() {
         <Route element={<ProtectedLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/learning" element={<LearningPage />} />
-          <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/recommendations" element={<RecommendationsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

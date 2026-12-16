@@ -832,9 +832,6 @@ export default function DashboardPage() {
                   Mark topics completed today
                 </p>
               </div>
-              <Link to="/calendar" className="dashboard-section-link">
-                Calendar
-              </Link>
             </div>
 
             {taskActionError && (
