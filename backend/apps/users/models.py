@@ -13,11 +13,6 @@ class UserProfile(models.Model):
         related_name='profile',
     )
     display_name = models.CharField(max_length=120, blank=True, default='')
-    profile_picture = models.ImageField(
-        upload_to='profile_pictures/',
-        blank=True,
-        null=True,
-    )
     bio = models.TextField(blank=True, default='')
     interests = models.JSONField(default=list, blank=True)
     daily_goal_topics = models.PositiveSmallIntegerField(

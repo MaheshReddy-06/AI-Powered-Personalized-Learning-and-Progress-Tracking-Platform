@@ -1,34 +1,14 @@
-import shutil
-import tempfile
-import warnings
-from io import BytesIO
-from unittest.mock import patch
-
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
-from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .models import UserProfile
 
 User = get_user_model()
-
-
-def create_test_image_file(name='avatar.png', fmt='PNG'):
-    buffer = BytesIO()
-    image = Image.new('RGB', (10, 10), color=(245, 185, 66))
-    image.save(buffer, format=fmt)
-    buffer.seek(0)
-    return SimpleUploadedFile(
-        name=name,
-        content=buffer.read(),
-        content_type=f'image/{fmt.lower()}',
-    )
 
 
 class UserProfileModelTests(TestCase):
@@ -84,10 +64,6 @@ class UserAuthAndProfileAPITests(APITestCase):
         self.refresh_url = reverse('users:auth-token-refresh')
         self.logout_url = reverse('users:auth-logout')
         self.me_url = reverse('users:user-profile-me')
-        self.temp_media = tempfile.mkdtemp()
-
-    def tearDown(self):
-        shutil.rmtree(self.temp_media, ignore_errors=True)
 
     def _register_user(
         self,
@@ -257,33 +233,6 @@ class UserAuthAndProfileAPITests(APITestCase):
         self.assertEqual(patch_res.data['user']['username'], 'alice')
         self.assertEqual(patch_res.data['user']['id'], original_id)
 
-    def test_profile_picture_upload_and_validation(self):
-        reg_res = self._register_user()
-        access = reg_res.data['tokens']['access']
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
-
-        with override_settings(MEDIA_ROOT=self.temp_media):
-            img_file = create_test_image_file()
-            res = self.client.patch(
-                self.me_url,
-                {'profile_picture': img_file},
-                format='multipart',
-            )
-            self.assertEqual(res.status_code, status.HTTP_200_OK)
-            self.assertIsNotNone(res.data['profile_picture'])
-
-            bad_file = SimpleUploadedFile(
-                'malware.txt',
-                b'not an image',
-                content_type='text/plain',
-            )
-            bad_res = self.client.patch(
-                self.me_url,
-                {'profile_picture': bad_file},
-                format='multipart',
-            )
-            self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
-
     def test_user_cannot_access_or_modify_another_users_profile(self):
         alice_res = self._register_user(
             username='alice',
@@ -361,81 +310,3 @@ class UserAuthAndProfileAPITests(APITestCase):
             format='json',
         )
         self.assertEqual(reuse_res.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_disguised_invalid_image_with_allowed_extension_rejected(self):
-        reg_res = self._register_user()
-        access = reg_res.data['tokens']['access']
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
-
-        with override_settings(MEDIA_ROOT=self.temp_media):
-            disguised_file = SimpleUploadedFile(
-                'fake.png',
-                b'this is plain text pretending to be a png',
-                content_type='image/png',
-            )
-            res = self.client.patch(
-                self.me_url,
-                {'profile_picture': disguised_file},
-                format='multipart',
-            )
-            self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('profile_picture', res.data)
-
-    def test_profile_picture_extension_matches_actual_format(self):
-        reg_res = self._register_user()
-        access = reg_res.data['tokens']['access']
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
-
-        with override_settings(MEDIA_ROOT=self.temp_media):
-            valid_png = create_test_image_file(name='avatar.png', fmt='PNG')
-            png_res = self.client.patch(
-                self.me_url,
-                {'profile_picture': valid_png},
-                format='multipart',
-            )
-            self.assertEqual(png_res.status_code, status.HTTP_200_OK)
-
-            valid_jpg = create_test_image_file(name='avatar.jpg', fmt='JPEG')
-            jpg_res = self.client.patch(
-                self.me_url,
-                {'profile_picture': valid_jpg},
-                format='multipart',
-            )
-            self.assertEqual(jpg_res.status_code, status.HTTP_200_OK)
-
-            mismatched_png_as_jpg = create_test_image_file(
-                name='renamed.jpg',
-                fmt='PNG',
-            )
-            mismatch_res = self.client.patch(
-                self.me_url,
-                {'profile_picture': mismatched_png_as_jpg},
-                format='multipart',
-            )
-            self.assertEqual(mismatch_res.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('profile_picture', mismatch_res.data)
-
-    def test_profile_picture_decompression_bomb_warning_rejected(self):
-        reg_res = self._register_user()
-        access = reg_res.data['tokens']['access']
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
-
-        def warn_decompression_bomb(*args, **kwargs):
-            warnings.warn(
-                'Image size exceeds limit.',
-                Image.DecompressionBombWarning,
-            )
-
-        with override_settings(MEDIA_ROOT=self.temp_media):
-            img_file = create_test_image_file(name='huge.png', fmt='PNG')
-            with patch(
-                'apps.users.serializers.Image.open',
-                side_effect=warn_decompression_bomb,
-            ):
-                res = self.client.patch(
-                    self.me_url,
-                    {'profile_picture': img_file},
-                    format='multipart',
-                )
-            self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('profile_picture', res.data)

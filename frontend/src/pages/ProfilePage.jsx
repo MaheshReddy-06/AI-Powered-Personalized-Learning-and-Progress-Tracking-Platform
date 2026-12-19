@@ -3,15 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 import './ProfilePage.css';
 
-const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-const ALLOWED_IMAGE_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-]);
-
 const CATEGORY_LABELS = {
   technology: 'Programming & Technology',
   academic: 'Academic Subjects',
@@ -532,25 +523,14 @@ export default function ProfilePage() {
     daily_goal_topics: '1',
   });
 
-  const [selectedPicture, setSelectedPicture] = useState(null);
-  const [picturePreviewUrl, setPicturePreviewUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [generalError, setGeneralError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
   const latestRequestIdRef = useRef(0);
-  const fileInputRef = useRef(null);
   const tabRefs = useRef({});
   const displayNameInputRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (picturePreviewUrl) {
-        URL.revokeObjectURL(picturePreviewUrl);
-      }
-    };
-  }, [picturePreviewUrl]);
 
   const populateForm = useCallback((profile) => {
     const user = profile?.user || {};
@@ -637,60 +617,6 @@ export default function ProfilePage() {
     }
   }
 
-  function handlePictureChange(event) {
-    const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
-    setFieldErrors((prev) => ({ ...prev, profile_picture: '' }));
-    setGeneralError('');
-    setSuccessMessage('');
-
-    const lowerName = file.name.toLowerCase();
-    const hasAllowedExt = ALLOWED_IMAGE_EXTENSIONS.some((ext) =>
-      lowerName.endsWith(ext)
-    );
-    const hasAllowedType = !file.type || ALLOWED_IMAGE_TYPES.has(file.type);
-
-    if (!hasAllowedExt || !hasAllowedType) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        profile_picture:
-          'Unsupported format. Please select a JPG, JPEG, PNG, WEBP, or GIF image.',
-      }));
-      event.target.value = '';
-      return;
-    }
-
-    if (file.size > MAX_PICTURE_BYTES) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        profile_picture: 'Profile picture size cannot exceed 5 MB.',
-      }));
-      event.target.value = '';
-      return;
-    }
-
-    if (picturePreviewUrl) {
-      URL.revokeObjectURL(picturePreviewUrl);
-    }
-    setSelectedPicture(file);
-    setPicturePreviewUrl(URL.createObjectURL(file));
-  }
-
-  function clearSelectedPicture() {
-    if (picturePreviewUrl) {
-      URL.revokeObjectURL(picturePreviewUrl);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-    setSelectedPicture(null);
-    setPicturePreviewUrl('');
-    setFieldErrors((prev) => ({ ...prev, profile_picture: '' }));
-  }
-
   function validateForm() {
     const errors = {};
     const trimmedEmail = formData.email.trim();
@@ -712,11 +638,9 @@ export default function ProfilePage() {
     return errors;
   }
 
-  async function saveProfile(overridePictureOnly = false) {
+  async function handleSubmit(event) {
+    event.preventDefault();
     if (saving) {
-      return;
-    }
-    if (overridePictureOnly && !selectedPicture) {
       return;
     }
 
@@ -724,67 +648,36 @@ export default function ProfilePage() {
     setGeneralError('');
     setFieldErrors({});
 
-    if (!overridePictureOnly) {
-      const clientErrors = validateForm();
-      if (Object.keys(clientErrors).length > 0) {
-        setFieldErrors(clientErrors);
-        return;
-      }
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      return;
     }
 
     setSaving(true);
     try {
-      let requestOptions;
-      if (overridePictureOnly && selectedPicture) {
-        const body = new FormData();
-        body.append('profile_picture', selectedPicture);
-        requestOptions = { method: 'PATCH', body };
-      } else {
-        const parsedInterests = formData.interests
-          .split(',')
-          .map((item) => item.trim())
-          .filter(Boolean);
-        const dailyGoal = Number(formData.daily_goal_topics);
+      const parsedInterests = formData.interests
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+      const dailyGoal = Number(formData.daily_goal_topics);
 
-        if (selectedPicture) {
-          const body = new FormData();
-          body.append('first_name', formData.first_name.trim());
-          body.append('last_name', formData.last_name.trim());
-          body.append('display_name', formData.display_name.trim());
-          body.append('email', formData.email.trim());
-          body.append('bio', formData.bio.trim());
-          body.append('interests', JSON.stringify(parsedInterests));
-          body.append('daily_goal_topics', String(dailyGoal));
-          body.append('profile_picture', selectedPicture);
-          requestOptions = { method: 'PATCH', body };
-        } else {
-          requestOptions = {
-            method: 'PATCH',
-            body: JSON.stringify({
-              first_name: formData.first_name.trim(),
-              last_name: formData.last_name.trim(),
-              display_name: formData.display_name.trim(),
-              email: formData.email.trim(),
-              bio: formData.bio.trim(),
-              interests: parsedInterests,
-              daily_goal_topics: dailyGoal,
-            }),
-          };
-        }
-      }
-
-      const updatedProfile = await apiRequest('/users/me/', requestOptions);
+      const updatedProfile = await apiRequest('/users/me/', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          first_name: formData.first_name.trim(),
+          last_name: formData.last_name.trim(),
+          display_name: formData.display_name.trim(),
+          email: formData.email.trim(),
+          bio: formData.bio.trim(),
+          interests: parsedInterests,
+          daily_goal_topics: dailyGoal,
+        }),
+      });
       setProfileData(updatedProfile);
-      if (!overridePictureOnly) {
-        populateForm(updatedProfile);
-      }
-      clearSelectedPicture();
+      populateForm(updatedProfile);
       updateProfile(updatedProfile);
-      setSuccessMessage(
-        overridePictureOnly
-          ? 'Profile picture updated successfully.'
-          : 'Profile updated successfully.'
-      );
+      setSuccessMessage('Profile updated successfully.');
     } catch (err) {
       const data = err.data;
       if (data && typeof data === 'object' && !Array.isArray(data)) {
@@ -797,7 +690,6 @@ export default function ProfilePage() {
           'bio',
           'interests',
           'daily_goal_topics',
-          'profile_picture',
         ];
         for (const field of knownFields) {
           if (data[field]) {
@@ -818,11 +710,6 @@ export default function ProfilePage() {
     } finally {
       setSaving(false);
     }
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    saveProfile(false);
   }
 
   function handleEditProfileClick() {
@@ -943,7 +830,6 @@ export default function ProfilePage() {
   const user = profileData?.user || {};
   const displayedName =
     profileData?.display_name?.trim() || user.username || 'Student';
-  const avatarSrc = picturePreviewUrl || profileData?.profile_picture || '';
   const avatarInitial = getInitials(displayedName);
   const interestsList = Array.isArray(profileData?.interests)
     ? profileData.interests.filter((item) => typeof item === 'string' && item.trim())
@@ -959,21 +845,6 @@ export default function ProfilePage() {
         {saving ? 'Saving profile...' : ''}
       </div>
 
-      {/* Shared hidden file input wired to both avatar pencil button and Settings tab */}
-      <input
-        ref={fileInputRef}
-        id="profile-picture-input"
-        type="file"
-        accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
-        onChange={handlePictureChange}
-        className="profile-file-input"
-        disabled={saving}
-        aria-invalid={Boolean(fieldErrors.profile_picture)}
-        aria-describedby={
-          fieldErrors.profile_picture ? 'profile-picture-error' : undefined
-        }
-      />
-
       <div className="profile-dashboard-grid">
         {/* Left Profile Card */}
         <aside className="profile-sidebar-card" aria-label="Student profile summary">
@@ -982,88 +853,10 @@ export default function ProfilePage() {
 
           <div className="profile-avatar-block">
             <div className="profile-avatar-ring">
-              {avatarSrc ? (
-                <img
-                  src={avatarSrc}
-                  alt={`${displayedName}'s profile`}
-                  className="profile-avatar-img"
-                />
-              ) : (
-                <div className="profile-avatar-initials" aria-hidden="true">
-                  {avatarInitial}
-                </div>
-              )}
-
-              <label
-                htmlFor="profile-picture-input"
-                className={`profile-avatar-edit-btn${saving ? ' is-disabled' : ''}`}
-                aria-label="Change profile picture"
-                title="Change profile picture"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
-                </svg>
-              </label>
+              <div className="profile-avatar-initials" aria-hidden="true">
+                {avatarInitial}
+              </div>
             </div>
-
-            {selectedPicture && (
-              <div className="profile-avatar-pending-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary profile-mini-btn"
-                  onClick={() => saveProfile(true)}
-                  disabled={saving}
-                  aria-busy={saving}
-                >
-                  {saving ? 'Saving...' : 'Save Photo'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary profile-mini-btn"
-                  onClick={clearSelectedPicture}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-
-            {fieldErrors.profile_picture && activeTab !== 'settings' && (
-              <span
-                id="profile-picture-error"
-                role="alert"
-                className="profile-field-error profile-avatar-error"
-              >
-                {fieldErrors.profile_picture}
-              </span>
-            )}
-
-            {successMessage && activeTab !== 'settings' && (
-              <div
-                role="status"
-                className="profile-banner profile-banner-success profile-avatar-feedback"
-              >
-                {successMessage}
-              </div>
-            )}
-
-            {generalError && activeTab !== 'settings' && (
-              <div
-                role="alert"
-                className="profile-banner profile-banner-error profile-avatar-feedback"
-              >
-                {generalError}
-              </div>
-            )}
 
             <h1 className="profile-display-name">{displayedName}</h1>
             <p className="profile-email-text">{user.email || '—'}</p>
@@ -1604,39 +1397,6 @@ export default function ProfilePage() {
                   <h2 className="profile-form-section-title">
                     Personal Information
                   </h2>
-
-                  <div className="profile-settings-photo-row">
-                    <label
-                      htmlFor="profile-picture-input"
-                      className="btn btn-secondary profile-upload-label"
-                    >
-                      {selectedPicture
-                        ? 'Choose Different Photo'
-                        : 'Upload Profile Picture'}
-                    </label>
-                    {selectedPicture && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={clearSelectedPicture}
-                        disabled={saving}
-                      >
-                        Cancel New Photo
-                      </button>
-                    )}
-                    <span className="profile-field-hint">
-                      JPG, PNG, WEBP, or GIF up to 5 MB.
-                    </span>
-                    {fieldErrors.profile_picture && (
-                      <span
-                        id="profile-picture-error"
-                        role="alert"
-                        className="profile-field-error"
-                      >
-                        {fieldErrors.profile_picture}
-                      </span>
-                    )}
-                  </div>
 
                   <div className="profile-form-grid">
                     <div className="profile-field">

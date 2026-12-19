@@ -1,10 +1,6 @@
-import warnings
-from pathlib import Path
-
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
-from PIL import Image, UnidentifiedImageError
 from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -12,16 +8,6 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .models import UserProfile
 
 User = get_user_model()
-
-MAX_PROFILE_PICTURE_BYTES = 5 * 1024 * 1024
-EXTENSION_TO_PIL_FORMAT = {
-    '.jpg': 'JPEG',
-    '.jpeg': 'JPEG',
-    '.png': 'PNG',
-    '.webp': 'WEBP',
-    '.gif': 'GIF',
-}
-ALLOWED_IMAGE_EXTENSIONS = set(EXTENSION_TO_PIL_FORMAT.keys())
 
 
 class UserSummarySerializer(serializers.ModelSerializer):
@@ -142,7 +128,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'id',
             'user',
             'display_name',
-            'profile_picture',
             'bio',
             'interests',
             'daily_goal_topics',
@@ -169,45 +154,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
                 'Interests must be a list of non-empty strings.'
             )
         return [item.strip() for item in value]
-
-    def validate_profile_picture(self, value):
-        if value is None:
-            return value
-        if value.size > MAX_PROFILE_PICTURE_BYTES:
-            raise serializers.ValidationError(
-                'Profile picture size cannot exceed 5 MB.'
-            )
-        ext = Path(value.name).suffix.lower()
-        if ext not in ALLOWED_IMAGE_EXTENSIONS:
-            raise serializers.ValidationError(
-                'Unsupported image format. Allowed formats: JPG, JPEG, PNG, WEBP, GIF.'
-            )
-
-        try:
-            value.seek(0)
-            with warnings.catch_warnings():
-                warnings.simplefilter('error', Image.DecompressionBombWarning)
-                with Image.open(value) as img:
-                    detected_format = (img.format or '').upper()
-                    img.verify()
-        except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
-            raise serializers.ValidationError(
-                'Image dimensions exceed the maximum allowed limit.'
-            ) from exc
-        except (UnidentifiedImageError, OSError, ValueError) as exc:
-            raise serializers.ValidationError(
-                'Uploaded file is not a valid image.'
-            ) from exc
-        finally:
-            value.seek(0)
-
-        expected_format = EXTENSION_TO_PIL_FORMAT[ext]
-        if detected_format != expected_format:
-            raise serializers.ValidationError(
-                'Image content does not match the file extension.'
-            )
-
-        return value
 
     @transaction.atomic
     def update(self, instance, validated_data):

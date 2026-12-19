@@ -20,24 +20,6 @@
   border: 0;
 }
 
-.profile-file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-.profile-file-input:focus-visible ~ .profile-dashboard-grid .profile-avatar-edit-btn {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-}
-
 .profile-dashboard-grid {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
@@ -100,7 +82,6 @@
   margin-bottom: 1.15rem;
 }
 
-.profile-avatar-img,
 .profile-avatar-initials {
   width: 100%;
   height: 100%;
@@ -108,69 +89,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  object-fit: cover;
-}
-
-.profile-avatar-initials {
   background-color: var(--accent-primary);
   color: #171717;
   font-size: 2.6rem;
   font-weight: 800;
-}
-
-.profile-avatar-edit-btn {
-  position: absolute;
-  right: 2px;
-  bottom: 4px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: #1B1B1D;
-  border: 1.5px solid var(--border-subtle);
-  color: var(--text-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.profile-avatar-edit-btn:hover {
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-}
-
-.profile-avatar-edit-btn.is-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.profile-avatar-edit-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.profile-avatar-pending-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.profile-mini-btn {
-  padding: 0.32rem 0.72rem;
-  font-size: 0.78rem;
-}
-
-.profile-avatar-error {
-  margin-bottom: 0.65rem;
-}
-
-.profile-avatar-feedback {
-  width: 100%;
-  margin-bottom: 0.65rem;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.8rem;
 }
 
 .profile-display-name {
@@ -754,19 +676,6 @@
   margin-bottom: 0.9rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border-subtle);
-}
-
-.profile-settings-photo-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.profile-upload-label {
-  padding: 0.48rem 0.95rem;
-  font-size: 0.85rem;
 }
 
 .profile-form-grid {
