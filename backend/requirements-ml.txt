@@ -1,0 +1,5 @@
+# Optional ML dependencies for semantic recommendations (local development / higher-RAM hosts).
+# Install alongside the base requirements:
+#   pip install -r requirements.txt -r requirements-ml.txt
+scikit-learn>=1.5
+sentence-transformers>=3.0
