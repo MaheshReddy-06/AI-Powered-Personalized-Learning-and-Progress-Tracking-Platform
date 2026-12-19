@@ -1,31 +1,20 @@
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
   flex-shrink: 0;
-  line-height: 1;
+  line-height: 0;
 }
 
-.brand-logo-icon {
-  width: 30px;
-  height: 25px;
+.brand-logo-img {
   display: block;
-  flex-shrink: 0;
+  height: 30px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 }
 
-.brand-logo-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.brand-logo-primary {
-  color: var(--text-primary);
-}
-
-.brand-logo-accent {
-  color: var(--accent-primary);
+@media (max-width: 520px) {
+  .brand-logo-img {
+    height: 25px;
+  }
 }
