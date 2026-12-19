@@ -1,6 +1,30 @@
 # Track&Learn
 
-Track&Learn is a personalized learning and progress tracking web app for students. You can add anything you want to learn coding, languages, music, art, fitness, or hobbies break it into your own topics, track what you finish each day, and get AI-powered suggestions for new learning areas.
+Track&Learn is a personalized learning and progress tracking web app for students. You can add anything you want to learn — coding, languages, music, art, fitness, or hobbies — break it into your own topics, track what you finish each day, and get AI-powered suggestions for new learning areas.
+
+## 🚀 Live Demo
+
+**Live Application:** https://track-learn-gamma.vercel.app/
+
+### 🔑 Demo Credentials
+
+| Field | Details |
+|---|---|
+| Username | tracklearn_demo |
+| Password | MRLearn@08 |
+
+### ✨ Explore the Application
+
+- User Registration and Login
+- Personalized Learning Goals
+- Topic Management
+- Daily Progress Tracking
+- Interactive Learning Calendar
+- Dashboard Progress Statistics
+- AI-Powered Learning Recommendations
+- User Profile Management
+
+**Note:** These credentials are provided for demonstration purposes. Please do not change the password or delete the existing demo data.
 
 ## Features
 
@@ -15,7 +39,8 @@ Track&Learn is a personalized learning and progress tracking web app for student
 
 - **Frontend:** React, Vite, CSS
 - **Backend:** Python, Django, Django REST Framework, Simple JWT
-- **Database:** PostgreSQL
+- **Database:** PostgreSQL (Neon)
+- **Deployment:** Vercel (Frontend), Render (Backend)
 - **Recommendations:** Semantic similarity using Sentence Transformers (`sentence-transformers/all-MiniLM-L6-v2`) and Scikit-learn (`cosine_similarity`), combined with a deterministic rule-based fallback (`backend/apps/recommendations/services.py`) across 90 learning areas in 9 categories.
 
 ## Project Structure
@@ -35,12 +60,13 @@ Track-Learn/
 │   ├── src/
 │   │   ├── components/         # Navbar
 │   │   ├── context/            # AuthContext
-│   │   ├── pages/              # Dashboard, My Learning, Calendar, Recommendations, Profile, Login, Register
+│   │   ├── pages/              # Dashboard, My Learning, Recommendations, Profile, Login, Register
 │   │   ├── services/           # API client with JWT refresh
 │   │   ├── styles/             # Graphite + Amber theme CSS
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   └── package.json
+├── render.yaml
 └── README.md
 ```
 
