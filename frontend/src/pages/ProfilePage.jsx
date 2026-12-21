@@ -3,22 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 import './ProfilePage.css';
 
-const CATEGORY_LABELS = {
-  technology: 'Programming & Technology',
-  academic: 'Academic Subjects',
-  languages: 'Languages',
-  art: 'Art & Drawing',
-  music: 'Music & Instruments',
-  sports: 'Sports & Fitness',
-  hobbies: 'Hobbies',
-  professional: 'Professional Development',
-  other: 'Other',
-};
-
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'achievements', label: 'Achievements' },
-  { id: 'activity', label: 'Activity' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -49,22 +36,6 @@ function formatJoinedDate(isoTimestamp) {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  });
-}
-
-function formatShortDate(isoDate) {
-  if (!isoDate || typeof isoDate !== 'string') {
-    return '';
-  }
-  const parts = isoDate.split('-').map(Number);
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
-    return isoDate;
-  }
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-  return date.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
   });
 }
 
@@ -302,13 +273,6 @@ function TabIcon({ id }) {
           <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
           <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
           <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
-        </svg>
-      );
-    case 'activity':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" />
-          <polyline points="12 7 12 12 15.5 14" />
         </svg>
       );
     default:
@@ -751,12 +715,6 @@ export default function ProfilePage() {
     [stats]
   );
 
-  const learningProgress = useMemo(
-    () =>
-      Array.isArray(stats?.learning_progress) ? stats.learning_progress : [],
-    [stats]
-  );
-
   const anchorIso = useMemo(
     () => getKolkataTodayIso(dailyActivity),
     [dailyActivity]
@@ -788,16 +746,6 @@ export default function ProfilePage() {
       totalCompletions,
     ]
   );
-
-  const sortedCompletions = useMemo(() => {
-    return [...completions].sort((a, b) => {
-      const dateCmp = String(b?.completed_date || '').localeCompare(
-        String(a?.completed_date || '')
-      );
-      if (dateCmp !== 0) return dateCmp;
-      return (Number(b?.id) || 0) - (Number(a?.id) || 0);
-    });
-  }, [completions]);
 
   if (loading) {
     return (
@@ -1247,119 +1195,6 @@ export default function ProfilePage() {
                       );
                     })}
                   </div>
-                )}
-              </section>
-            </div>
-          )}
-
-          {activeTab === 'activity' && (
-            <div
-              id="profile-panel-activity"
-              role="tabpanel"
-              aria-labelledby="profile-tab-activity"
-              className="profile-tab-panel"
-            >
-              <section className="profile-card">
-                <div className="profile-card-header-row">
-                  <div className="profile-section-heading">
-                    <span className="profile-amber-icon" aria-hidden="true">
-                      <TabIcon id="activity" />
-                    </span>
-                    <h2>Recent Topic Completions</h2>
-                  </div>
-                  <span className="profile-count-badge">
-                    {sortedCompletions.length} total
-                  </span>
-                </div>
-
-                {completionsError ? (
-                  <div className="profile-chart-empty" role="alert">
-                    <p style={{ marginBottom: '0.65rem' }}>
-                      {completionsError}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-secondary profile-mini-btn"
-                      onClick={retryCompletions}
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : sortedCompletions.length === 0 ? (
-                  <p className="profile-muted-copy">
-                    No topic completions recorded yet. Complete topics in My
-                    Learning to build your activity history.
-                  </p>
-                ) : (
-                  <ul className="profile-history-list">
-                    {sortedCompletions.slice(0, 25).map((entry) => {
-                      const catLabel =
-                        CATEGORY_LABELS[entry.category] ||
-                        entry.category ||
-                        'Other';
-                      return (
-                        <li key={entry.id} className="profile-history-item">
-                          <span className="profile-history-dot" aria-hidden="true" />
-                          <div className="profile-history-info">
-                            <strong>{entry.topic_title}</strong>
-                            <span>
-                              {entry.learning_item_title} &middot; {catLabel}
-                            </span>
-                            {entry.notes?.trim() && (
-                              <p className="profile-history-note">{entry.notes}</p>
-                            )}
-                          </div>
-                          <time className="profile-history-date">
-                            {formatShortDate(entry.completed_date)}
-                          </time>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
-
-              <section className="profile-card">
-                <div className="profile-section-heading" style={{ marginBottom: '1rem' }}>
-                  <h2>Learning Progress</h2>
-                </div>
-
-                {learningProgress.length === 0 ? (
-                  <p className="profile-muted-copy">
-                    No learning areas created yet.
-                  </p>
-                ) : (
-                  <ul className="profile-progress-summary-list">
-                    {learningProgress.map((item) => {
-                      const pct = Math.min(
-                        Math.max(Number(item.completion_percentage) || 0, 0),
-                        100
-                      );
-                      return (
-                        <li key={item.id} className="profile-progress-summary-item">
-                          <div className="profile-progress-summary-row">
-                            <strong>{item.title}</strong>
-                            <span>
-                              {item.completed_topics} / {item.total_topics} ({Math.round(pct)}%)
-                            </span>
-                          </div>
-                          <div
-                            className="profile-milestone-track"
-                            role="progressbar"
-                            aria-label={`${item.title} progress`}
-                            aria-valuenow={Math.round(pct)}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                          >
-                            <div
-                              className="profile-milestone-fill"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
                 )}
               </section>
             </div>

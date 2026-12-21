@@ -199,7 +199,7 @@
 
 .profile-tabs-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
   padding: 0.35rem;
   background-color: var(--bg-card);
@@ -581,93 +581,6 @@
   background-color: rgba(245, 185, 66, 0.14);
 }
 
-/* Activity Tab */
-.profile-history-list,
-.profile-progress-summary-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.profile-history-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.8rem;
-  padding: 0.8rem 0.95rem;
-  border-radius: 10px;
-  background-color: #1A1A1C;
-  border: 1px solid var(--border-subtle);
-}
-
-.profile-history-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: var(--accent-primary);
-  margin-top: 0.42rem;
-  flex-shrink: 0;
-}
-
-.profile-history-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.profile-history-info strong {
-  font-size: 0.92rem;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.profile-history-info span {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.profile-history-note {
-  font-size: 0.82rem;
-  color: #D6D6D1;
-  margin-top: 0.25rem;
-  overflow-wrap: anywhere;
-}
-
-.profile-history-date {
-  font-size: 0.78rem;
-  color: var(--accent-secondary);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.profile-progress-summary-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.profile-progress-summary-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-  font-size: 0.88rem;
-}
-
-.profile-progress-summary-row strong {
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.profile-progress-summary-row span {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
 /* Settings Tab */
 .profile-form-section-title {
   font-size: 1.02rem;
@@ -821,7 +734,7 @@
   }
 
   .profile-tabs-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .profile-tab-btn {
@@ -834,9 +747,5 @@
   .profile-achievements-grid,
   .profile-form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .profile-history-item {
-    flex-wrap: wrap;
   }
 }
