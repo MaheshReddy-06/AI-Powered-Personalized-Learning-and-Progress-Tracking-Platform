@@ -128,8 +128,3 @@ cd backend
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
 ```
-
-## Project Status
-
-- **Done:** Django + PostgreSQL backend with JWT authentication, all REST APIs (`users`, `learning`, `progress`, `recommendations`), semantic recommendations (Sentence Transformers + Scikit-learn with rule-based fallback across 90 learning areas in 9 categories), 60 passing backend automated tests, and all five React frontend pages (Dashboard, My Learning, Calendar, Recommendations, Profile) plus Login and Registration.
-- **Planned:** Production deployment.
