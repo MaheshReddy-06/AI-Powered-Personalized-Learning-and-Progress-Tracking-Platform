@@ -136,8 +136,8 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout activeTab="login">
-      <h2 className="auth-form-title">Welcome Back!</h2>
+    <AuthLayout>
+      <h1 className="auth-form-title">Welcome Back!</h1>
       <p className="auth-form-subtitle">
         Sign in to continue your learning journey
       </p>
@@ -150,7 +150,7 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="auth-field-group">
-          <label htmlFor="login-username" className="auth-sr-only">
+          <label htmlFor="login-username" className="auth-label">
             Username
           </label>
           <div className="auth-input-wrap">
@@ -165,14 +165,14 @@ export default function LoginPage() {
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
+              placeholder="Enter your username"
               className="auth-input has-left-icon"
             />
           </div>
         </div>
 
         <div className="auth-field-group">
-          <label htmlFor="login-password" className="auth-sr-only">
+          <label htmlFor="login-password" className="auth-label">
             Password
           </label>
           <div className="auth-input-wrap">
@@ -230,7 +230,7 @@ export default function LoginPage() {
           state={location.state}
           className="auth-switch-link"
         >
-          Register here
+          Sign up
         </Link>
       </p>
     </AuthLayout>

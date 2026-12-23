@@ -181,8 +181,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout activeTab="register">
-      <h2 className="auth-form-title">Create Account</h2>
+    <AuthLayout>
+      <h1 className="auth-form-title">Create Account</h1>
       <p className="auth-form-subtitle">
         Start organizing what you want to learn today
       </p>
@@ -413,7 +413,7 @@ export default function RegisterPage() {
       <p className="auth-switch-text">
         Already have an account?{' '}
         <Link to="/login" state={location.state} className="auth-switch-link">
-          Login here
+          Log in
         </Link>
       </p>
     </AuthLayout>

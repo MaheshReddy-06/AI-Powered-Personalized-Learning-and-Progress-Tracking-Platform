@@ -9,6 +9,7 @@ import {
 import Navbar from './components/Navbar';
 import { useAuth } from './context/AuthContext';
 import DashboardPage from './pages/DashboardPage';
+import LandingPage from './pages/LandingPage';
 import LearningPage from './pages/LearningPage';
 import LoginPage from './pages/LoginPage';
 import ProfilePage from './pages/ProfilePage';
@@ -71,17 +72,39 @@ function PublicOnlyLayout() {
   );
 }
 
+function HomeRoute() {
+  const { loading, isAuthenticated } = useAuth();
+
+  if (loading) {
+    return <LoadingPage />;
+  }
+
+  if (!isAuthenticated) {
+    return <LandingPage />;
+  }
+
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="main-container">
+        <DashboardPage />
+      </main>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<HomeRoute />} />
+
         <Route element={<PublicOnlyLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
 
         <Route element={<ProtectedLayout />}>
-          <Route path="/" element={<DashboardPage />} />
           <Route path="/learning" element={<LearningPage />} />
           <Route path="/recommendations" element={<RecommendationsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
